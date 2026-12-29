@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nöbetçi AFK</title>
+<style>
+:root{
+  color-scheme:dark;
+  --gece:#0d1524;--kart:#162238;--kart-acik:#1b2a45;--cizgi:#2b3d61;--yazi:#eff3fb;--soluk:#9eafcd;
+  --fener:#ffb938;--fener-acik:#ffd06b;--yesil:#58dda2;--kirmizi:#ff7a7a;--yaricap:18px
+}
+*{box-sizing:border-box}
+html{background:var(--gece)}
+body{margin:0;min-height:100vh;color:var(--yazi);font:15px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;
+  background:radial-gradient(900px 450px at 8% -10%,rgba(255,185,56,.13),transparent 60%),
+             radial-gradient(700px 400px at 100% 0%,rgba(88,221,162,.07),transparent 55%),var(--gece)}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--fener-acik);outline-offset:2px}
+.sayfa{max-width:1180px;margin:auto;padding:28px 20px 34px}
+.ust{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px;flex-wrap:wrap}
+.marka{display:flex;align-items:center;gap:15px}
+.isik{width:52px;height:52px;border-radius:16px;background:var(--kart);border:1px solid var(--cizgi);display:grid;place-items:center;transition:.25s}
+.isik::before{content:"";width:14px;height:14px;border-radius:50%;background:#6f82a3;transition:.25s}
+.calisiyor .isik::before{background:var(--fener);box-shadow:0 0 16px rgba(255,185,56,.8);animation:nabiz 1.4s ease-in-out infinite}
+.hazir .isik::before{background:var(--yesil);box-shadow:0 0 16px rgba(88,221,162,.8)}
+@keyframes nabiz{50%{opacity:.45}}
+.ust-etiket{margin:0 0 3px;color:var(--fener);font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+h1{margin:0;font-size:27px;letter-spacing:-.02em}
+.durum-metni{margin:2px 0 0;color:var(--soluk);font-size:13px;font-weight:600}
+.rozet{border:1px solid var(--cizgi);background:rgba(22,34,56,.72);color:var(--soluk);padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700}
+.ızgara{display:grid;grid-template-columns:minmax(0,435px) minmax(0,1fr);gap:20px;align-items:start}
+.kart{background:linear-gradient(155deg,rgba(27,42,69,.94),rgba(20,32,54,.95));border:1px solid var(--cizgi);border-radius:var(--yaricap);padding:22px;box-shadow:0 18px 45px rgba(2,8,20,.28)}
+.kart-baslik{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.kart-baslik h2{margin:0;font-size:17px;letter-spacing:-.01em}
+.kart-baslik .kucuk{font-size:12px;color:var(--soluk);font-weight:600}
+.aciklama{margin:0 0 18px;color:var(--soluk);font-size:13.5px}
+.satir{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:12px;margin-bottom:14px}
+.satir.tek{grid-template-columns:1fr}
+label{display:block;font-size:12.5px;color:var(--soluk);font-weight:600}
+input[type=text],input[type=number],input[type=password],input:not([type]){width:100%;margin-top:7px;padding:10px 12px;background:#0e192c;color:var(--yazi);border:1px solid #35496e;border-radius:10px;transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:#7588a8}
+input:hover{border-color:#48608a}
+input:focus{outline:none;border-color:var(--fener);box-shadow:0 0 0 3px rgba(255,185,56,.14)}
+.etiket-satiri{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sifre-kutu{display:flex;margin-top:7px}
+.sifre-kutu input{margin-top:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.sifre-kutu button{flex:0 0 auto;width:76px;border:1px solid #35496e;border-left:0;border-radius:0 10px 10px 0;background:#223451;color:var(--yazi);cursor:pointer;font-size:12.5px;font-weight:700}
+.sifre-kutu button:hover{background:#2b4164}
+.ipucu{margin:7px 0 0;color:var(--soluk);font-size:12px;line-height:1.5}
+.ipucu.olumlu{color:#9ae8c5}
+.kucuk-rozet{font-size:10.5px;font-weight:700;color:#9ae8c5;background:rgba(88,221,162,.1);border:1px solid rgba(88,221,162,.25);border-radius:999px;padding:2px 8px;white-space:nowrap}
+details{margin-top:18px;border-top:1px solid var(--cizgi);padding-top:15px}
+summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--fener);user-select:none}
+.gelismis-ic{margin-top:15px}
+.onay{display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:500;color:#c4d1e6;margin-top:4px}
+.onay input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--fener)}
+.eylem{display:flex;gap:10px;margin-top:21px;flex-wrap:wrap}
+.eylem button{flex:1 1 150px}
+button{border:0;border-radius:10px;padding:11px 17px;font-weight:750;cursor:pointer;transition:filter .15s,transform .1s,background .15s}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.birincil{background:linear-gradient(135deg,var(--fener-acik),var(--fener));color:#172238;box-shadow:0 8px 22px rgba(255,185,56,.16)}
+.birincil:hover:not(:disabled){filter:brightness(1.06)}
+.ikinci{background:rgba(14,25,44,.5);color:var(--yazi);border:1px solid #3a5079}
+.ikinci:hover:not(:disabled){background:#223553}
+.adimlar{margin-top:21px;border-top:1px solid var(--cizgi);padding-top:15px;display:grid;gap:9px}
+.adim{display:flex;gap:10px;align-items:flex-start;color:var(--soluk);font-size:12.5px;line-height:1.5}
+.adim b{display:grid;place-items:center;flex:0 0 21px;height:21px;border-radius:7px;background:rgba(255,185,56,.12);color:var(--fener);font-size:11px}
+.ekran{min-height:126px;background:#0d182b;border:1px solid #263a5e;border-radius:13px;padding:16px 17px;margin:12px 0 18px}
+.bos{min-height:92px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;color:var(--soluk)}
+.bos strong{color:#d4def0;font-size:14px}
+.bos span{font-size:13px}
+.dialog-baslik{display:flex;align-items:center;gap:9px;margin:0 0 8px;color:var(--fener-acik);font-size:15px;font-weight:750}
+.dialog-baslik::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--fener);box-shadow:0 0 9px rgba(255,185,56,.7)}
+.dialog-govde{margin:0 0 15px;color:#d7e1f2;font-size:13.5px;line-height:1.65;white-space:pre-wrap}
+.dialog-alan label{margin-bottom:0}
+.dialog-alan input{margin-top:6px}
+.dialog-dugmeler{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.dialog-dugmeler button{padding:9px 15px;font-size:13px}
+.dialog-birincil{background:var(--fener);color:#172238}
+.dialog-birincil:hover{filter:brightness(1.07)}
+.dialog-ikincil{background:#223451;color:#cbd7eb;border:1px solid #365078}
+.dialog-ikincil:hover{background:#2b4164}
+.log-baslik{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px}
+.log-baslik h3{margin:0;font-size:12.5px;color:var(--soluk);font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.mini{background:transparent;color:var(--soluk);border:1px solid #304568;border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:600}
+.mini:hover{color:var(--yazi);background:#20324f}
+#log{height:330px;overflow:auto;background:#0a1425;border:1px solid #24375a;border-radius:13px;padding:12px 13px;font:12px/1.65 Consolas,"Cascadia Mono",monospace;color:#bdcbe2;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-color:#354c74 transparent;scrollbar-width:thin}
+.log-satir{padding:1px 0}
+.log-zaman{color:#6f88ad;user-select:none}
+.yaz{display:flex;gap:8px;margin-top:12px}
+.yaz input{flex:1;margin-top:0;border-radius:10px}
+.yaz button{background:#223451;color:var(--yazi);border:1px solid #354e78;padding:10px 16px}
+.yaz button:hover{background:#2b4164}
+.alt-bilgi{margin:21px 2px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#7186a7;font-size:11.5px}
+@media(max-width:880px){.ızgara{grid-template-columns:1fr}.sayfa{padding-top:20px}#log{height:280px}}
+@media(max-width:480px){.kart{padding:17px}.satir{grid-template-columns:1fr}.ekran{padding:14px}.ust{gap:12px}.rozet{font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sayfa">
+  <header class="ust">
+    <div class="marka">
+      <div class="isik" aria-hidden="true"></div>
+      <div>
+        <p class="ust-etiket">TeSMP · Minecraft 26.3</p>
+        <h1>Nöbetçi AFK</h1>
+        <p id="durum" class="durum-metni">Panele bağlanılıyor…</p>
+      </div>
+    </div>
+    <div class="rozet" id="rozet">Panele bağlanılıyor</div>
+  </header>
+
+  <main class="ızgara">
+    <section class="kart" aria-labelledby="ayar-baslik">
+      <div class="kart-baslik"><h2 id="ayar-baslik">Bağlantı bilgileri</h2><span class="kucuk">Hesap &amp; sunucu</span></div>
+      <p class="aciklama">Kendi hesabınızla giriş yapın; bot doğrulama adımlarını normal bir istemci gibi tamamlar.</p>
+      <form id="f" autocomplete="off">
+        <div class="satir">
+          <label>Sunucu adresi<input name="host" type="text" required spellcheck="false" autocomplete="off"></label>
+          <label>Port<input name="port" type="number" min="1" max="65535" required></label>
+        </div>
+        <div class="satir">
+          <label>Hesap adı<input name="username" type="text" maxlength="16" required spellcheck="false" autocomplete="username" placeholder="Minecraft adınız"></label>
+          <label>Sunucu sürümü<input name="sunucuSurumu" type="text" spellcheck="false"></label>
+        </div>
+        <div>
+          <div class="etiket-satiri"><label for="sifre">Şifre</label><span class="kucuk-rozet">Diske kaydedilmez</span></div>
+          <div class="sifre-kutu">
+            <input id="sifre" name="password" type="password" maxlength="256" autocomplete="off" spellcheck="false" placeholder="Şifrenizi buraya yazın">
+            <button type="button" id="goster" aria-label="Şifreyi göster">Göster</button>
+          </div>
+          <p class="ipucu" id="sifreDurum">Şifre yalnız giriş sırasında bellekte tutulur; ayar dosyasına yazılmaz.</p>
+        </div>
+
+        <details>
+          <summary>Gelişmiş ayarlar</summary>
+          <div class="gelismis-ic">
+            <div class="satir tek">
+              <label>Girişten sonra komut<input name="girisSonrasi" type="text" placeholder="örn. /survival" spellcheck="false"></label>
+            </div>
+            <div class="satir">
+              <label>Hareket aralığı (saniye)<input name="afkSaniye" type="number" min="10" step="1"></label>
+              <label>Sunucu sürümü<input value="26.3" disabled aria-label="Sabit sürüm"></label>
+            </div>
+            <label class="onay"><input name="yenidenBaglan" type="checkbox"><span>Bağlantı koparsa güvenli aralıklarla tekrar bağlan</span></label>
+          </div>
+        </details>
+
+        <div class="eylem">
+          <button type="submit" class="birincil" id="baslat">Botu başlat</button>
+          <button type="button" class="ikinci" id="dur" disabled>Durdur</button>
+        </div>
+      </form>
+      <div class="adimlar" aria-label="Nasıl çalışır">
+        <div class="adim"><b>1</b><span>Sunucu ve hesap bilgilerini kontrol edin, şifrenizi yazın.</span></div>
+        <div class="adim"><b>2</b><span>Botu başlatın. Giriş penceresi açıldığında şifre otomatik iletilir; isterseniz panelden de gönderebilirsiniz.</span></div>
+        <div class="adim"><b>3</b><span>Yeşil ışık yandığında bot sunucudadır. Canlı ekran ve kayıtlar sağ taraftadır.</span></div>
+      </div>
+    </section>
+
+    <section class="kart" aria-labelledby="canli-baslik">
+      <div class="kart-baslik"><h2 id="canli-baslik">Canlı ekran</h2><span class="kucuk">Yalnız bu bilgisayarda</span></div>
+      <div id="ekran" class="ekran" aria-live="polite"></div>
+      <div class="log-baslik"><h3>Kayıtlar</h3><button type="button" class="mini" id="temizle">Kayıtları temizle</button></div>
+      <div id="log" role="log" aria-live="polite" aria-label="Bot kayıtları"></div>
+      <form id="yaz" class="yaz">
+        <input id="mesaj" type="text" maxlength="256" placeholder="Sunucuya mesaj veya /komut yazın" aria-label="Mesaj veya komut" autocomplete="off">
+        <button type="submit">Gönder</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="alt-bilgi">
+    <span>Nöbetçi AFK · Yerel yönetim paneli</span>
+    <span>Şifreniz diske yazılmaz, tarayıcıya geri gönderilmez.</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict'
+  const $ = s => document.querySelector(s)
+  const el = (etiket, yazi) => { const x = document.createElement(etiket); if (yazi != null) x.textContent = yazi; return x }
+  const f = $('#f')
+  const logKutusu = $('#log')
+  const ekranKutusu = $('#ekran')
+  let son = 0, dolu = false, ekranNo = -1, istekSuruyor = false
+
+  function sifreTipi (gizli) {
+    const i = f.elements.password
+    i.type = gizli ? 'password' : 'text'
+    $('#goster').textContent = gizli ? 'Göster' : 'Gizle'
+    $('#goster').setAttribute('aria-label', gizli ? 'Şifreyi göster' : 'Şifreyi gizle')
+  }
+  $('#goster').onclick = () => sifreTipi(f.elements.password.type !== 'password')
+
+  async function gonder (yol, veri) {
+    let r
+    try {
+      r = await fetch(yol, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(veri || {}) })
+    } catch { alert('Yerel panele ulaşılamadı. Bot programının açık olduğundan emin olun.'); return false }
+    let c = {}
+    try { c = await r.json() } catch {}
+    if (!r.ok || c.hata) { alert(c.hata || 'İşlem tamamlanamadı.'); return false }
+    return true
+  }
+
+  function dugmeYap (kutu, yazi, tur, i, al, sinif) {
+    const b = el('button', yazi)
+    b.type = 'button'
+    if (sinif) b.className = sinif
+    b.onclick = async () => {
+      const eski = b.textContent
+      b.disabled = true; b.textContent = 'Gönderiliyor…'
+      const tamam = await gonder('/tikla', { tur, i, degerler: al ? al() : {} })
+      if (!tamam) { b.disabled = false; b.textContent = eski }
+    }
+    kutu.append(b)
+    return b
+  }
+
+  function ciz (e, calisiyor) {
+    if (!e || e.no === ekranNo) return
+    ekranNo = e.no
+    ekranKutusu.textContent = ''
+    if (e.dialog) {
+      const d = e.dialog
+      const baslik = el('div', d.baslik || 'Giriş')
+      baslik.className = 'dialog-baslik'
+      ekranKutusu.append(baslik)
+      if (d.govde) { const govde = el('p', d.govde); govde.className = 'dialog-govde'; ekranKutusu.append(govde) }
+      const girdiler = []
+      const dugmeler = []
+      for (const x of d.girdiler || []) {
+        const alan = el('div'); alan.className = 'dialog-alan'
+        const etiket = el('label', x.etiket || x.anahtar || 'Şifre')
+        const id = 'girdi-' + girdiler.length
+        etiket.htmlFor = id
+        const inp = el('input')
+        inp.id = id
+        inp.type = /şifre|sifre|password|parola/i.test((x.etiket || '') + ' ' + (x.anahtar || '')) ? 'password' : 'text'
+        inp.value = x.deger || ''
+        inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = x.etiket || ''
+        alan.append(etiket, inp)
+        ekranKutusu.append(alan)
+        girdiler.push([x.anahtar, inp])
+      }
+      const alt = el('div'); alt.className = 'dialog-dugmeler'
+      for (let i = 0; i < (d.dugmeler || []).length; i++) {
+        const b = d.dugmeler[i]
+        const degerlerAl = () => b.giris ? Object.fromEntries(girdiler.map(([k, inp]) => [k, inp.value])) : {}
+        dugmeler.push(dugmeYap(alt, b.yazi, 'dialog', i, degerlerAl, b.giris ? 'dialog-birincil' : 'dialog-ikincil'))
+      }
+      ekranKutusu.append(alt)
+      const sifreAlani = girdiler.find(([k]) => /şifre|sifre|password|parola/i.test(k))
+      if (sifreAlani) {
+        sifreAlani[1].addEventListener('keydown', ev => {
+          if (ev.key !== 'Enter') return
+          ev.preventDefault()
+          const ilk = (d.dugmeler || []).findIndex(b => b.giris)
+          if (ilk >= 0 && dugmeler[ilk]) dugmeler[ilk].click()
+        })
+      }
+    } else if (e.menu) {
+      const baslik = el('div', 'Menü: ' + e.menu.baslik)
+      baslik.className = 'dialog-baslik'
+      ekranKutusu.append(baslik)
+      const alt = el('div'); alt.className = 'dialog-dugmeler'
+      for (const x of e.menu.esyalar) dugmeYap(alt, x.ad + ' ×' + x.adet, 'menu', x.i, null, 'dialog-ikincil')
+      dugmeYap(alt, 'Menüyü kapat', 'kapat', 0, null, 'dialog-ikincil')
+      ekranKutusu.append(alt)
+    } else {
+      const bos = el('div'); bos.className = 'bos'
+      bos.append(el('strong', calisiyor ? 'Giriş penceresi bekleniyor…' : 'Bot şu anda kapalı'))
+      bos.append(el('span', calisiyor ? 'Sunucunun açacağı pencere ve menüler burada görünecek.' : 'Bağlantı bilgilerini girip “Botu başlat” düğmesine basın.'))
+      ekranKutusu.append(bos)
+      if (e.el && e.el.length) {
+        const alt = el('div'); alt.className = 'dialog-dugmeler'
+        for (const x of e.el) dugmeYap(alt, x.ad + ' ×' + x.adet, 'el', x.i, null, 'dialog-ikincil')
+        ekranKutusu.append(alt)
+      }
+    }
+  }
+
+  function kayitEkle (kayit) {
+    const alt = logKutusu.scrollHeight - logKutusu.scrollTop - logKutusu.clientHeight < 50
+    let yeni = false
+    for (const k of kayit) {
+      const satir = el('div'); satir.className = 'log-satir'
+      const zaman = el('span', k.t); zaman.className = 'log-zaman'
+      satir.append(zaman)
+      satir.append(document.createTextNode('  ' + k.yazi))
+      logKutusu.append(satir)
+      son = k.n
+      yeni = true
+    }
+    if (yeni && alt) logKutusu.scrollTop = logKutusu.scrollHeight
+  }
+
+  f.onsubmit = async e => {
+    e.preventDefault()
+    if (istekSuruyor) return
+    const v = Object.fromEntries(new FormData(f))
+    v.yenidenBaglan = f.elements.yenidenBaglan.checked
+    v.afkSaniye = Number(v.afkSaniye)
+    istekSuruyor = true
+    const b = $('#baslat'); const eski = b.textContent
+    b.disabled = true; b.textContent = 'Başlatılıyor…'
+    const tamam = await gonder('/baslat', v)
+    if (tamam) {
+      f.elements.password.value = ''
+      sifreTipi(true)
+    }
+    b.textContent = eski
+    istekSuruyor = false
+    b.disabled = tamam
+  }
+
+  $('#dur').onclick = async () => {
+    const b = $('#dur'); b.disabled = true
+    const tamam = await gonder('/durdur')
+    if (!tamam) b.disabled = false
+  }
+
+  $('#yaz').onsubmit = async e => {
+    e.preventDefault()
+    const m = $('#mesaj')
+    if (!m.value.trim()) return
+    const yazi = m.value
+    if (await gonder('/yaz', { mesaj: yazi })) m.value = ''
+  }
+
+  $('#temizle').onclick = () => { logKutusu.textContent = ''; logKutusu.scrollTop = 0 }
+
+  async function yenile () {
+    try {
+      const r = await fetch('/durum?sonra=' + son, { cache: 'no-store' })
+      if (!r.ok) throw new Error('durum')
+      const d = await r.json()
+      if (!dolu) {
+        for (const [k, v] of Object.entries(d.ayar || {})) {
+          if (k === 'password') continue
+          const i = f.elements[k]
+          if (!i) continue
+          if (i.type === 'checkbox') i.checked = !!v
+          else i.value = v == null ? '' : v
+        }
+        dolu = true
+      }
+      $('#durum').textContent = d.durum + (d.durum === 'Sunucuda' && d.can != null && Number.isFinite(d.can) ? ', can ' + Math.round(d.can) + ', açlık ' + Math.round(d.aclik || 0) : '')
+      $('#rozet').textContent = d.calisiyor ? (d.durum === 'Sunucuda' ? 'Sunucuda' : 'Çalışıyor') : 'Hazır'
+      document.body.classList.toggle('hazir', d.durum === 'Sunucuda')
+      document.body.classList.toggle('calisiyor', !!d.calisiyor && d.durum !== 'Sunucuda')
+      const ipucu = $('#sifreDurum')
+      if (d.sifreBellekte) { ipucu.textContent = 'Şifre bu çalışma için bellekte; diske kaydedilmedi.'; ipucu.classList.add('olumlu') } else { ipucu.classList.remove('olumlu'); ipucu.textContent = 'Şifre yalnız giriş sırasında bellekte tutulur; ayar dosyasına yazılmaz.' }
+      ciz(d.ekran, d.calisiyor)
+      kayitEkle(d.kayit || [])
+      if (!istekSuruyor) $('#baslat').disabled = !!d.calisiyor
+      $('#dur').disabled = !d.calisiyor
+    } catch {
+      dolu = false
+      $('#durum').textContent = 'Panel kapalı — bot programı çalışmıyor olabilir.'
+      $('#rozet').textContent = 'Bağlantı yok'
+      document.body.classList.remove('hazir', 'calisiyor')
+      $('#baslat').disabled = false
+      $('#dur').disabled = true
+      ekranNo = -1
+      ciz({ no: 0, dialog: null, menu: null, el: [] }, false)
+    }
+    setTimeout(yenile, 1200)
+  }
+  sifreTipi(true)
+  yenile()
+})()
+</script>
+</body>
+</html>

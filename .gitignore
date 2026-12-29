@@ -1,0 +1,5 @@
+node_modules/
+ayar.json
+*.log
+.tarayici-gecici*/
+ui-panel.png
